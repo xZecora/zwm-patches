@@ -1,0 +1,86 @@
+diff --git a/config.def.h b/config.def.h
+index f3044a8..0c08141 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -14,6 +14,9 @@ const char *term[] = {"st", 0};
+ 
+ /* set hotkeys */
+ static struct key keys[] = {
++    /* leader key */
++    {ShiftMask, XK_space, NULL, {0}},
++    /* rest of the hotkeys */
+     {MOD, XK_q, wkill, {0}},
+ 
+     {MOD, XK_h, wprev, {0}},
+diff --git a/zwm.c b/zwm.c
+index 0849594..548b35e 100644
+--- a/zwm.c
++++ b/zwm.c
+@@ -140,6 +140,8 @@ static XButtonEvent mouse;
+ static Window root;
+ /* Initial variable set to make sure the WM should keep running */
+ static int running = 1;
++static bool waitkey = false;
++
+ 
+ static monitor *monlist = {0}, *selmon;
+ 
+@@ -177,12 +179,33 @@ void ndes(XEvent *e) {
+ /* Check when a key was pressed and determine if its one of the
+  * defined hotkeys, then run its function if it was */
+ void kpress(XEvent *e) {
++  /* KeySym for pressed key */
+   KeySym keysym = XkbKeycodeToKeysym(d, e->xkey.keycode, 0, 0);
+ 
+-  for (unsigned int i = 0; i < sizeof(keys) / sizeof(*keys); ++i)
+-    if (keys[i].keysym == keysym &&
+-        mod_clean(keys[i].mod) == mod_clean(e->xkey.state))
+-      keys[i].function(keys[i].arg);
++  /* only check this if the leader has been pressed */
++  if (waitkey) {
++    for (unsigned int i = 1; i < sizeof(keys) / sizeof(*keys); ++i){
++      if (keys[i].keysym == keysym &&
++          mod_clean(keys[i].mod) == mod_clean(e->xkey.state)) {
++        keys[i].function(keys[i].arg);
++      }
++    }
++    /* stop waiting for a keypress */
++    waitkey = false;
++    XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
++    /* ungrab keys not being checked for and regrab the leader */
++    XUngrabKey(d, AnyKey, AnyModifier, root);
++    XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
++  }
++
++  /* check if pressing the leader and start waiting */
++  if(keys[0].keysym == keysym &&
++    mod_clean(keys[0].mod) == mod_clean(e->xkey.state)) {
++    XGrabKey(d, AnyKey, AnyModifier, root, True, GrabModeAsync, GrabModeAsync);
++    waitkey = true;
++    /* change cursor to see the hotkey mode */
++    XDefineCursor(d, root, XCreateFontCursor(d, 64));
++  }
+ }
+ 
+ /* inform the WM that a button has been pressed */
+@@ -735,7 +758,6 @@ void mnot(XEvent *e) {
+ void input_grab(Window root) {
+   unsigned int i, j, modifiers[] = {0, LockMask, numlock, numlock | LockMask};
+   XModifierKeymap *modmap = XGetModifierMapping(d);
+-  KeyCode code;
+ 
+   for (i = 0; i < 8; i++)
+     for (int k = 0; k < modmap->max_keypermod; k++)
+@@ -744,10 +766,8 @@ void input_grab(Window root) {
+ 
+   XUngrabKey(d, AnyKey, AnyModifier, root);
+ 
+-  for( i = 0; i < sizeof(keys) / sizeof(*keys); i++)
+-    if ((code = XKeysymToKeycode(d, keys[i].keysym)))
+-      for (j = 0; j < sizeof(modifiers) / sizeof(*modifiers); j++)
+-        XGrabKey(d, code, keys[i].mod | modifiers[j], root, True, GrabModeAsync, GrabModeAsync);
++  /* only grab the leader key */
++  XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
+ 
+   XUngrabButton(d, AnyButton, AnyModifier, root); /* ungrab button so it can be used by other processes */
+ 

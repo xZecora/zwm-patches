@@ -1,0 +1,68 @@
+diff --git a/config.def.h b/config.def.h
+index f3044a8..9e701c9 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -12,6 +12,11 @@ const char *menu[] = {"dmenu_run", 0};
+ /* set terminal command */
+ const char *term[] = {"st", 0};
+ 
++/* set border width and border color
++ * defaults are 0 width and white color */
++unsigned int bw = 0;
++int bc = 0xffffffff;
++
+ /* set hotkeys */
+ static struct key keys[] = {
+     {MOD, XK_q, wkill, {0}},
+diff --git a/zwm.c b/zwm.c
+index c4890c0..580b881 100644
+--- a/zwm.c
++++ b/zwm.c
+@@ -222,6 +222,7 @@ void drag(XEvent *e) {
+ 
+ /* add a window and organize it into the tiling scheme */
+ void wadd(Window w, int floats) {
++  XWindowChanges wc;
+   int n = 0; /* variable used count number of clients */
+ 
+   if (list) { /* do any windows even exist */
+@@ -303,6 +304,10 @@ void wadd(Window w, int floats) {
+     }
+   }
+ 
++  wc.border_width = bw; /* set the border for the next function */
++  XConfigureWindow(d, c->w, CWBorderWidth, &wc); /* add broder width */
++  XSetWindowBorder(d, c->w, bc); /* actually draw borders */
++
+   ssave(ws); /* finalize and save the ws list */
+   wfocus(c);
+ }
+@@ -408,20 +413,20 @@ void organize(client *current, client *previous, int n) {
+   if (n == 0) {  /* if this is the first window, fill entire screen */
+     current->wx = current->mon->mx;
+     current->wy = current->mon->my;
+-    current->wh = current->mon->mh;
+-    current->ww = current->mon->mw;
++    current->wh = current->mon->mh - 2 * bw;
++    current->ww = current->mon->mw - 2 * bw;
+   } else if (n % 2) {  /* odd windows are split horizontally */
+-    previous->ww = previous->ww / 2;
+-    current->ww = previous->ww;
++    previous->ww = previous->ww / 2 - bw;
++    current->ww = previous->ww + bw;
+     current->wh = previous->wh;
+-    current->wx = previous->wx + previous->ww;
++    current->wx = previous->wx + previous->ww + bw;
+     current->wy = previous->wy;
+   } else {  /* even windows are split vertically */
+-    previous->wh = previous->wh / 2;
++    previous->wh = previous->wh / 2 - bw;
+     current->ww = previous->ww;
+-    current->wh = previous->wh;
++    current->wh = previous->wh + bw;
+     current->wx = previous->wx;
+-    current->wy = previous->wy + previous->wh;
++    current->wy = previous->wy + previous->wh + bw;
+   }
+ }
+ 
