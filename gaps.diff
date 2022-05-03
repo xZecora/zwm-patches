@@ -1,0 +1,48 @@
+diff --git a/config.def.h b/config.def.h
+index f3044a8..a28e935 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -12,6 +12,9 @@ const char *menu[] = {"dmenu_run", 0};
+ /* set terminal command */
+ const char *term[] = {"st", 0};
+
++/* gaps between windows */
++unsigned int gap = 0;
++
+ /* set hotkeys */
+ static struct key keys[] = {
+     {MOD, XK_q, wkill, {0}},
+diff --git a/zwm.c b/zwm.c
+index bb6b9de..b0d93d1 100644
+--- a/zwm.c
++++ b/zwm.c
+@@ -417,22 +417,22 @@ void wfloatt(const Arg arg) {
+  * parameter 3 is the one before it in the tiling */
+ void organize(client *current, client *previous, int n) {
+   if (n == 0) {  /* if this is the first window, fill entire screen */
+-    current->wx = current->mon->mx;
+-    current->wy = current->mon->my;
+-    current->wh = current->mon->mh;
+-    current->ww = current->mon->mw;
++    current->wx = current->mon->mx + gap;
++    current->wy = current->mon->my + gap;
++    current->wh = current->mon->mh - gap * 2;
++    current->ww = current->mon->mw - gap * 2;
+   } else if (n % 2) {  /* odd windows are split horizontally */
+-    previous->ww = previous->ww / 2;
++    previous->ww = previous->ww / 2 - gap;
+     current->ww = previous->ww;
+     current->wh = previous->wh;
+-    current->wx = previous->wx + previous->ww;
++    current->wx = previous->wx + previous->ww + gap * 2;
+     current->wy = previous->wy;
+   } else {  /* even windows are split vertically */
+-    previous->wh = previous->wh / 2;
++    previous->wh = previous->wh / 2 - gap;
+     current->ww = previous->ww;
+     current->wh = previous->wh;
+     current->wx = previous->wx;
+-    current->wy = previous->wy + previous->wh;
++    current->wy = previous->wy + previous->wh + gap * 2;
+   }
+ }
