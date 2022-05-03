@@ -15,7 +15,7 @@ Reads a bash script at a location specified and executes it on start
 ## Sloppy Mouse (WIP)
 Lets you use the mouse to focus the window - for the mouse enthusiasts
 ## LeadKey
-Gives ratpoison like hotkeys, i.e. press a leader before the others are active
+Gives ratpoison like hotkeys, i.e. press a leader before the others are active, now holds on until a valid command is given, would recommend a filler hotkey that does nothing
 ## Swap on Move
 Switches the focused workspace when you move windows, purely personal preference if you like this or not, so I made it optional
 ## Bar Offset
