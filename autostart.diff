@@ -48,3 +48,61 @@ index 0849594..a1cb360 100644
 
    while (running && !XNextEvent(d, &ev)) /* exit when running = 0 */
      if (events[ev.type])
+diff --git a/config.def.h b/config.def.h
+index f3044a8..2353b19 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -12,6 +12,10 @@ const char *menu[] = {"dmenu_run", 0};
+ /* set terminal command */
+ const char *term[] = {"st", 0};
+ 
++/* point to start script, start from home directory
++ * or specify a complete path */
++const char *startscript = ".config/zwmstart";
++
+ /* set hotkeys */
+ static struct key keys[] = {
+     {MOD, XK_q, wkill, {0}},
+diff --git a/zwm.c b/zwm.c
+index bb6b9de..194a096 100644
+--- a/zwm.c
++++ b/zwm.c
+@@ -8,6 +8,7 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <stdbool.h>
++#include <string.h>
+ #ifdef XINERAMA
+ #include <X11/extensions/Xinerama.h>
+ #endif /* XINERAMA */
+@@ -107,6 +108,7 @@ void mongo(const Arg arg);
+ monitor *wactivemon(int space);
+ /* WM functions */
+ void input_grab(Window root);
++void autostart(void);
+ void quit(const Arg arg);
+ void run (const Arg arg);
+ void organize(client *current, client *previous, int n);
+@@ -835,6 +837,14 @@ void quit(const Arg arg) {
+     running = 0;
+ }
+ 
++/* Function to autorun a start script in specified destination */
++void autostart(void) {
++  char command[128] = "cd ~; ";
++  strcat(command, startscript); /* set startscript in config.h */
++  strcat(command, " &");
++  system(command);
++}
++
+ /* sets up some important things we need for properties right now */
+ void setup(void) {
+   /* only setting up the ones currently used, more may be added as neccessary */
+@@ -877,6 +887,7 @@ int main(void) {
+   XSelectInput(d, root, SubstructureRedirectMask); /* select input from root window */
+   XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
+   input_grab(root); /* grab inputs needed */
++  autostart();
+ 
+   while (running && !XNextEvent(d, &ev)) /* exit when running = 0 */
+     if (events[ev.type])

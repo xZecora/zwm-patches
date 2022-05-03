@@ -1,26 +1,23 @@
 diff --git a/zwm.c b/zwm.c
-index c4890c0..551cec1 100644
+index bb6b9de..1a97913 100644
 --- a/zwm.c
 +++ b/zwm.c
-@@ -467,9 +467,6 @@ void wtos(const Arg arg) {
+@@ -478,9 +478,6 @@ void wtos(const Arg arg) {
    monitor *tempmon = selmon;
    Window window = cur->w; /* might be able to make this more concise somehow */
    int f = cur->floating; /* store information for later */
 -  client *prev = 0;
 -  if (cur->prev != cur)
 -    prev = cur->prev;
- 
+
    wdel(cur->w); /* delete window just moved */
    XUnmapWindow(d, cur->w); /* unmap old window */
-@@ -488,10 +485,7 @@ void wtos(const Arg arg) {
- 
+@@ -499,7 +496,7 @@ void wtos(const Arg arg) {
+
    ssel(tmp);
    selmon = tempmon; /* reset the active monitor */
--  if (prev)       /* focus the window before the moved one */
--    wfocus(prev);
--  else      /* or nothing if there wasn't another window */
--    cur = 0;
+-  wfocus(prev);
 +  sgo(arg);
  }
- 
+
  /* swaps position of two windows passed to it */
