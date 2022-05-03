@@ -1,19 +1,21 @@
 diff --git a/config.def.h b/config.def.h
-index f3044a8..0c08141 100644
+index f3044a8..ec73446 100644
 --- a/config.def.h
 +++ b/config.def.h
-@@ -14,6 +14,9 @@ const char *term[] = {"st", 0};
+@@ -14,6 +14,11 @@ const char *term[] = {"st", 0};
  
  /* set hotkeys */
  static struct key keys[] = {
 +    /* leader key */
 +    {ShiftMask, XK_space, NULL, {0}},
++    /* exit key */
++    {0, XK_Escape, NULL, {0}},
 +    /* rest of the hotkeys */
      {MOD, XK_q, wkill, {0}},
  
      {MOD, XK_h, wprev, {0}},
 diff --git a/zwm.c b/zwm.c
-index bb6b9de..eaf292e 100644
+index bb6b9de..5733b02 100644
 --- a/zwm.c
 +++ b/zwm.c
 @@ -142,6 +142,8 @@ static XButtonEvent mouse;
@@ -38,7 +40,7 @@ index bb6b9de..eaf292e 100644
 -      keys[i].function(keys[i].arg);
 +  /* only check this if the leader has been pressed */
 +  if (waitkey) {
-+    for (unsigned int i = 1; i < sizeof(keys) / sizeof(*keys); ++i){
++    for (unsigned int i = 2; i < sizeof(keys) / sizeof(*keys); ++i){
 +      if (keys[i].keysym == keysym &&
 +          mod_clean(keys[i].mod) == mod_clean(e->xkey.state)) {
 +        keys[i].function(keys[i].arg);
@@ -50,14 +52,14 @@ index bb6b9de..eaf292e 100644
 +        XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
 +      }
 +    }
-+//    if (!(mod_clean(e->xkey.state))) {
-+//      /* stop waiting for a keypress */
-+//      waitkey = false;
-+//      XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
-+//      /* ungrab keys not being checked for and regrab the leader */
-+//      XUngrabKey(d, AnyKey, AnyModifier, root);
-+//      XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
-+//    }
++    if (keys[1].keysym == keysym) {
++      /* stop waiting for a keypress */
++      waitkey = false;
++      XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
++      /* ungrab keys not being checked for and regrab the leader */
++      XUngrabKey(d, AnyKey, AnyModifier, root);
++      XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
++    }
 +  }
 +
 +  /* check if pressing the leader and start waiting */
