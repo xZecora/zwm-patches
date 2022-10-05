@@ -5,7 +5,7 @@ index f3044a8..35b8dfb 100644
 @@ -12,47 +12,69 @@ const char *menu[] = {"dmenu_run", 0};
  /* set terminal command */
  const char *term[] = {"st", 0};
- 
+
 +/* set border width and border color
 + * defaults are 0 width and white color */
 +unsigned int bw = 3;
@@ -32,7 +32,7 @@ index f3044a8..35b8dfb 100644
 +    {0, XK_Escape, NULL, {0}},
 +    /* rest of the hotkeys */
 +    {0, XK_q, wkill, {0}},
- 
+
 -    {MOD, XK_h, wprev, {0}},
 -    {MOD, XK_l, wnext, {0}},
 -    {MOD, XK_j, wmoveup, {0}},
@@ -41,24 +41,24 @@ index f3044a8..35b8dfb 100644
 +    {0, XK_l, wnext, {0}},
 +    {0, XK_j, wmoveup, {0}},
 +    {0, XK_k, wmovedown, {0}},
- 
+
      /* May want to switch these to be more comfortable with your monitor setup */
      /* 0/1 changes the direction you swap to */
 -    {MOD | ShiftMask, XK_h, mongo, {.i = 1}},
 -    {MOD | ShiftMask, XK_l, mongo, {.i = 0}},
 +    {ShiftMask, XK_h, mongo, {.i = 1}},
 +    {ShiftMask, XK_l, mongo, {.i = 0}},
- 
+
 -    {MOD, XK_f, wfloatt, {0}},
 +    {0, XK_f, wfloatt, {0}},
- 
+
 -    {MOD, XK_d, run, {.com = menu}},
 -    {MOD, XK_Return, run, {.com = term}},
 -    {MOD | ShiftMask, XK_q, quit, {0}},
 +    {0, XK_d, run, {.com = menu}},
 +    {0, XK_Return, run, {.com = term}},
 +    {ShiftMask, XK_q, quit, {0}},
- 
+
      /* workspaces bindings */
 -    {MOD, XK_1, sgo, {.i = 1}},
 -    {MOD, XK_2, sgo, {.i = 2}},
@@ -101,10 +101,10 @@ index f3044a8..35b8dfb 100644
 +    {ShiftMask, XK_9, wtos, {.i = 9}},
 +    {ShiftMask, XK_0, wtos, {.i = 0}},
  };
- 
+
  #endif
 diff --git a/zwm.c b/zwm.c
-index 12d65fe..a8ecccc 100644
+index 554068f..61dff05 100644
 --- a/zwm.c
 +++ b/zwm.c
 @@ -8,6 +8,7 @@
@@ -115,30 +115,30 @@ index 12d65fe..a8ecccc 100644
  #ifdef XINERAMA
  #include <X11/extensions/Xinerama.h>
  #endif /* XINERAMA */
-@@ -109,6 +110,7 @@ monitor *wactivemon(int space);
- 
+@@ -110,6 +111,7 @@ monitor *wactivemon(int space);
+
  /* WM functions */
  void input_grab(Window root);
 +void autostart(void);
  void quit(const Arg arg);
  void run (const Arg arg);
  void organize(client *current, client *previous, int n);
-@@ -142,6 +144,8 @@ static XButtonEvent mouse;
+@@ -143,6 +145,8 @@ static XButtonEvent mouse;
  static Window root;
  /* Initial variable set to make sure the WM should keep running */
  static int running = 1;
 +static bool waitkey = false;
 +
- 
+
  static monitor *monlist = {0}, *selmon;
- 
-@@ -191,12 +195,41 @@ void ndes(XEvent *e) {
+
+@@ -189,12 +193,41 @@ void ndes(XEvent *e) {
  /* Check when a key was pressed and determine if its one of the
   * defined hotkeys, then run its function if it was */
  void kpress(XEvent *e) {
 +  /* KeySym for pressed key */
    KeySym keysym = XkbKeycodeToKeysym(d, e->xkey.keycode, 0, 0);
- 
+
 -  for (unsigned int i = 0; i < sizeof(keys) / sizeof(*keys); ++i)
 -    if (keys[i].keysym == keysym &&
 -        mod_clean(keys[i].mod) == mod_clean(e->xkey.state))
@@ -176,20 +176,20 @@ index 12d65fe..a8ecccc 100644
 +    XDefineCursor(d, root, XCreateFontCursor(d, 64));
 +  }
  }
- 
+
  /* inform the WM that a button has been pressed */
-@@ -236,6 +269,7 @@ void drag(XEvent *e) {
- 
+@@ -252,6 +285,7 @@ int WindowWorkSpace(Window w) {
+
  /* add a window and organize it into the tiling scheme */
  void wadd(Window w, int floats) {
 +  XWindowChanges wc;
    int n = 0; /* variable used count number of clients */
- 
+
    if (list) { /* do any windows even exist */
-@@ -317,6 +351,10 @@ void wadd(Window w, int floats) {
+@@ -333,6 +367,10 @@ void wadd(Window w, int floats) {
      }
    }
- 
+
 +  wc.border_width = bw; /* set the border for the next function */
 +  XConfigureWindow(d, c->w, CWBorderWidth, &wc); /* add broder width */
 +  XSetWindowBorder(d, c->w, bc); /* actually draw borders */
@@ -197,7 +197,7 @@ index 12d65fe..a8ecccc 100644
    ssave(ws); /* finalize and save the ws list */
    wfocus(c);
  }
-@@ -419,22 +457,22 @@ void wfloatt(const Arg arg) {
+@@ -440,22 +478,22 @@ void wfloatt(const Arg arg) {
   * parameter 3 is the one before it in the tiling */
  void organize(client *current, client *previous, int n) {
    if (n == 0) {  /* if this is the first window, fill entire screen */
@@ -229,29 +229,48 @@ index 12d65fe..a8ecccc 100644
 +    current->wy = previous->wy + previous->wh + bw + gap * 2;
    }
  }
- 
-@@ -743,7 +781,6 @@ void mnot(XEvent *e) {
+
+@@ -501,9 +539,6 @@ void wtos(const Arg arg) {
+   monitor *tempmon = selmon;
+   Window window = cur->w; /* might be able to make this more concise somehow */
+   int f = cur->floating; /* store information for later */
+-  client *prev = 0;
+-  if (cur->prev != cur)
+-    prev = cur->prev;
+
+   wdel(cur->w); /* delete window just moved */
+   XUnmapWindow(d, cur->w); /* unmap old window */
+@@ -522,7 +557,7 @@ void wtos(const Arg arg) {
+
+   ssel(tmp);
+   selmon = tempmon; /* reset the active monitor */
+-  wfocus(prev);
++  sgo(arg);
+ }
+
+ /* swaps position of two windows passed to it */
+@@ -764,7 +799,6 @@ void mnot(XEvent *e) {
  void input_grab(Window root) {
    unsigned int i, j, modifiers[] = {0, LockMask, numlock, numlock | LockMask};
    XModifierKeymap *modmap = XGetModifierMapping(d);
 -  KeyCode code;
- 
+
    for (i = 0; i < 8; i++)
      for (int k = 0; k < modmap->max_keypermod; k++)
-@@ -752,10 +789,8 @@ void input_grab(Window root) {
- 
+@@ -773,10 +807,8 @@ void input_grab(Window root) {
+
    XUngrabKey(d, AnyKey, AnyModifier, root);
- 
+
 -  for( i = 0; i < sizeof(keys) / sizeof(*keys); i++)
 -    if ((code = XKeysymToKeycode(d, keys[i].keysym)))
 -      for (j = 0; j < sizeof(modifiers) / sizeof(*modifiers); j++)
 -        XGrabKey(d, code, keys[i].mod | modifiers[j], root, True, GrabModeAsync, GrabModeAsync);
 +  /* only grab the leader key */
 +  XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
- 
+
    XUngrabButton(d, AnyButton, AnyModifier, root); /* ungrab button so it can be used by other processes */
- 
-@@ -832,6 +867,11 @@ void monsetup(void) {
+
+@@ -853,6 +885,11 @@ void monsetup(void) {
      selmon = temp;
      monlist = temp;
    }
@@ -261,12 +280,12 @@ index 12d65fe..a8ecccc 100644
 +  bar->mh -= baroffset;
 +  bar->my += baroffset * topbar;
  }
- 
+
  /* Switches the running variable to 0 to quit on command */
-@@ -839,6 +879,15 @@ void quit(const Arg arg) {
+@@ -860,6 +897,15 @@ void quit(const Arg arg) {
    running = 0;
  }
- 
+
 +/* Function to autorun a start script in specified destination */
 +void autostart(void) {
 +  char command[128] = "cd ~; ";
@@ -279,11 +298,11 @@ index 12d65fe..a8ecccc 100644
  /* sets up some important things we need for properties right now */
  void setup(void) {
    /* only setting up the ones currently used, more may be added as neccessary */
-@@ -869,6 +918,7 @@ int main(void) {
+@@ -890,6 +936,7 @@ int main(void) {
    XSelectInput(d, root, SubstructureRedirectMask); /* select input from root window */
    XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
    input_grab(root); /* grab inputs needed */
 +	autostart();
- 
+
    while (running && !XNextEvent(d, &ev)) /* exit when running = 0 */
      if (events[ev.type])
