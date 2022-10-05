@@ -16,14 +16,19 @@ Reads a bash script at a location specified and executes it on start
 Lets you use the mouse to focus the window - for the mouse enthusiasts
 ## LeadKey
 Gives ratpoison like hotkeys, i.e. press a leader before the others are active, now holds on until a valid command is given, would recommend a filler hotkey that does nothing
-## Swap on Move
-Switches the focused workspace when you move windows, purely personal preference if you like this or not, so I made it optional
 ## Bar Offset
 Creates a gap at the top of the screen (specified in your `config.h`) to leave space for any bars your would like to add.
 ## Borders
 Adds borders, change colors and size in `config.h`.
 ## Gaps
 Adds... um... gaps. You know what this is. Tweak in config.h.
+## Vitrial's Config
+This is my setup, It basically includes all the patches with custom settings in one easy to apply patch, no manual patching by hand.
+## Swap on Move
+Switches the focused workspace when you move windows, purely personal preference if you like this or not, so I made it optional. Doesn't work right now.
+
+# Bugs
+Swap on Move patch follows window but window doesn't display and disappears into the void.
 
 # Making patches
 If anyone wants to make some patches and send them my way but isn't sure how, simply making you changes in corresponding files on a clean copy of zwm, typically `zwm.c` and `config.def.h` and run

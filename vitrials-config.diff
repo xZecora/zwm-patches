@@ -1,0 +1,289 @@
+diff --git a/config.def.h b/config.def.h
+index f3044a8..35b8dfb 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -12,47 +12,69 @@ const char *menu[] = {"dmenu_run", 0};
+ /* set terminal command */
+ const char *term[] = {"st", 0};
+ 
++/* set border width and border color
++ * defaults are 0 width and white color */
++unsigned int bw = 3;
++int bc = 0xffffffff;
++
++/* point to start script, start from home directory
++ * or specify a complete path */
++const char *startscript = ".config/zwmstart";
++
++/* gaps between windows */
++unsigned int gap = 3;
++
++// settings for bar offset
++static int barmon = 1;
++static int baroffset = 24;
++static int topbar = 1;
++
+ /* set hotkeys */
+ static struct key keys[] = {
+-    {MOD, XK_q, wkill, {0}},
++    /* leader key */
++    {ShiftMask, XK_space, NULL, {0}},
++    /* exit key */
++    {0, XK_Escape, NULL, {0}},
++    /* rest of the hotkeys */
++    {0, XK_q, wkill, {0}},
+ 
+-    {MOD, XK_h, wprev, {0}},
+-    {MOD, XK_l, wnext, {0}},
+-    {MOD, XK_j, wmoveup, {0}},
+-    {MOD, XK_k, wmovedown, {0}},
++    {0, XK_h, wprev, {0}},
++    {0, XK_l, wnext, {0}},
++    {0, XK_j, wmoveup, {0}},
++    {0, XK_k, wmovedown, {0}},
+ 
+     /* May want to switch these to be more comfortable with your monitor setup */
+     /* 0/1 changes the direction you swap to */
+-    {MOD | ShiftMask, XK_h, mongo, {.i = 1}},
+-    {MOD | ShiftMask, XK_l, mongo, {.i = 0}},
++    {ShiftMask, XK_h, mongo, {.i = 1}},
++    {ShiftMask, XK_l, mongo, {.i = 0}},
+ 
+-    {MOD, XK_f, wfloatt, {0}},
++    {0, XK_f, wfloatt, {0}},
+ 
+-    {MOD, XK_d, run, {.com = menu}},
+-    {MOD, XK_Return, run, {.com = term}},
+-    {MOD | ShiftMask, XK_q, quit, {0}},
++    {0, XK_d, run, {.com = menu}},
++    {0, XK_Return, run, {.com = term}},
++    {ShiftMask, XK_q, quit, {0}},
+ 
+     /* workspaces bindings */
+-    {MOD, XK_1, sgo, {.i = 1}},
+-    {MOD, XK_2, sgo, {.i = 2}},
+-    {MOD, XK_3, sgo, {.i = 3}},
+-    {MOD, XK_4, sgo, {.i = 4}},
+-    {MOD, XK_5, sgo, {.i = 5}},
+-    {MOD, XK_6, sgo, {.i = 6}},
+-    {MOD, XK_7, sgo, {.i = 7}},
+-    {MOD, XK_8, sgo, {.i = 8}},
+-    {MOD, XK_9, sgo, {.i = 9}},
+-    {MOD, XK_0, sgo, {.i = 0}},
+-    {MOD | ShiftMask, XK_1, wtos, {.i = 1}},
+-    {MOD | ShiftMask, XK_2, wtos, {.i = 2}},
+-    {MOD | ShiftMask, XK_3, wtos, {.i = 3}},
+-    {MOD | ShiftMask, XK_4, wtos, {.i = 4}},
+-    {MOD | ShiftMask, XK_5, wtos, {.i = 5}},
+-    {MOD | ShiftMask, XK_6, wtos, {.i = 6}},
+-    {MOD | ShiftMask, XK_7, wtos, {.i = 7}},
+-    {MOD | ShiftMask, XK_8, wtos, {.i = 8}},
+-    {MOD | ShiftMask, XK_9, wtos, {.i = 9}},
+-    {MOD | ShiftMask, XK_0, wtos, {.i = 0}},
++    {0, XK_1, sgo, {.i = 1}},
++    {0, XK_2, sgo, {.i = 2}},
++    {0, XK_3, sgo, {.i = 3}},
++    {0, XK_4, sgo, {.i = 4}},
++    {0, XK_5, sgo, {.i = 5}},
++    {0, XK_6, sgo, {.i = 6}},
++    {0, XK_7, sgo, {.i = 7}},
++    {0, XK_8, sgo, {.i = 8}},
++    {0, XK_9, sgo, {.i = 9}},
++    {0, XK_0, sgo, {.i = 0}},
++    {ShiftMask, XK_1, wtos, {.i = 1}},
++    {ShiftMask, XK_2, wtos, {.i = 2}},
++    {ShiftMask, XK_3, wtos, {.i = 3}},
++    {ShiftMask, XK_4, wtos, {.i = 4}},
++    {ShiftMask, XK_5, wtos, {.i = 5}},
++    {ShiftMask, XK_6, wtos, {.i = 6}},
++    {ShiftMask, XK_7, wtos, {.i = 7}},
++    {ShiftMask, XK_8, wtos, {.i = 8}},
++    {ShiftMask, XK_9, wtos, {.i = 9}},
++    {ShiftMask, XK_0, wtos, {.i = 0}},
+ };
+ 
+ #endif
+diff --git a/zwm.c b/zwm.c
+index 12d65fe..a8ecccc 100644
+--- a/zwm.c
++++ b/zwm.c
+@@ -8,6 +8,7 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <stdbool.h>
++#include <string.h>
+ #ifdef XINERAMA
+ #include <X11/extensions/Xinerama.h>
+ #endif /* XINERAMA */
+@@ -109,6 +110,7 @@ monitor *wactivemon(int space);
+ 
+ /* WM functions */
+ void input_grab(Window root);
++void autostart(void);
+ void quit(const Arg arg);
+ void run (const Arg arg);
+ void organize(client *current, client *previous, int n);
+@@ -142,6 +144,8 @@ static XButtonEvent mouse;
+ static Window root;
+ /* Initial variable set to make sure the WM should keep running */
+ static int running = 1;
++static bool waitkey = false;
++
+ 
+ static monitor *monlist = {0}, *selmon;
+ 
+@@ -191,12 +195,41 @@ void ndes(XEvent *e) {
+ /* Check when a key was pressed and determine if its one of the
+  * defined hotkeys, then run its function if it was */
+ void kpress(XEvent *e) {
++  /* KeySym for pressed key */
+   KeySym keysym = XkbKeycodeToKeysym(d, e->xkey.keycode, 0, 0);
+ 
+-  for (unsigned int i = 0; i < sizeof(keys) / sizeof(*keys); ++i)
+-    if (keys[i].keysym == keysym &&
+-        mod_clean(keys[i].mod) == mod_clean(e->xkey.state))
+-      keys[i].function(keys[i].arg);
++  /* only check this if the leader has been pressed */
++  if (waitkey) {
++    for (unsigned int i = 2; i < sizeof(keys) / sizeof(*keys); ++i){
++      if (keys[i].keysym == keysym &&
++          mod_clean(keys[i].mod) == mod_clean(e->xkey.state)) {
++        keys[i].function(keys[i].arg);
++        /* stop waiting for a keypress */
++        waitkey = false;
++        XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
++        /* ungrab keys not being checked for and regrab the leader */
++        XUngrabKey(d, AnyKey, AnyModifier, root);
++        XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
++      }
++    }
++    if (keys[1].keysym == keysym) {
++      /* stop waiting for a keypress */
++      waitkey = false;
++      XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
++      /* ungrab keys not being checked for and regrab the leader */
++      XUngrabKey(d, AnyKey, AnyModifier, root);
++      XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
++    }
++  }
++
++  /* check if pressing the leader and start waiting */
++  if(keys[0].keysym == keysym &&
++    mod_clean(keys[0].mod) == mod_clean(e->xkey.state)) {
++    XGrabKey(d, AnyKey, AnyModifier, root, True, GrabModeAsync, GrabModeAsync);
++    waitkey = true;
++    /* change cursor to see the hotkey mode */
++    XDefineCursor(d, root, XCreateFontCursor(d, 64));
++  }
+ }
+ 
+ /* inform the WM that a button has been pressed */
+@@ -236,6 +269,7 @@ void drag(XEvent *e) {
+ 
+ /* add a window and organize it into the tiling scheme */
+ void wadd(Window w, int floats) {
++  XWindowChanges wc;
+   int n = 0; /* variable used count number of clients */
+ 
+   if (list) { /* do any windows even exist */
+@@ -317,6 +351,10 @@ void wadd(Window w, int floats) {
+     }
+   }
+ 
++  wc.border_width = bw; /* set the border for the next function */
++  XConfigureWindow(d, c->w, CWBorderWidth, &wc); /* add broder width */
++  XSetWindowBorder(d, c->w, bc); /* actually draw borders */
++
+   ssave(ws); /* finalize and save the ws list */
+   wfocus(c);
+ }
+@@ -419,22 +457,22 @@ void wfloatt(const Arg arg) {
+  * parameter 3 is the one before it in the tiling */
+ void organize(client *current, client *previous, int n) {
+   if (n == 0) {  /* if this is the first window, fill entire screen */
+-    current->wx = current->mon->mx;
+-    current->wy = current->mon->my;
+-    current->wh = current->mon->mh;
+-    current->ww = current->mon->mw;
++    current->wx = current->mon->mx + gap;
++    current->wy = current->mon->my + gap;
++    current->wh = current->mon->mh - 2 * bw - gap * 2;
++    current->ww = current->mon->mw - 2 * bw - gap * 2;
+   } else if (n % 2) {  /* odd windows are split horizontally */
+-    previous->ww = previous->ww / 2;
+-    current->ww = previous->ww;
++    previous->ww = previous->ww / 2 - bw - gap;
++    current->ww = previous->ww + bw;
+     current->wh = previous->wh;
+-    current->wx = previous->wx + previous->ww;
++    current->wx = previous->wx + previous->ww + bw + gap * 2;
+     current->wy = previous->wy;
+   } else {  /* even windows are split vertically */
+-    previous->wh = previous->wh / 2;
++    previous->wh = previous->wh / 2 - bw - gap;
+     current->ww = previous->ww;
+-    current->wh = previous->wh;
++    current->wh = previous->wh + bw;
+     current->wx = previous->wx;
+-    current->wy = previous->wy + previous->wh;
++    current->wy = previous->wy + previous->wh + bw + gap * 2;
+   }
+ }
+ 
+@@ -743,7 +781,6 @@ void mnot(XEvent *e) {
+ void input_grab(Window root) {
+   unsigned int i, j, modifiers[] = {0, LockMask, numlock, numlock | LockMask};
+   XModifierKeymap *modmap = XGetModifierMapping(d);
+-  KeyCode code;
+ 
+   for (i = 0; i < 8; i++)
+     for (int k = 0; k < modmap->max_keypermod; k++)
+@@ -752,10 +789,8 @@ void input_grab(Window root) {
+ 
+   XUngrabKey(d, AnyKey, AnyModifier, root);
+ 
+-  for( i = 0; i < sizeof(keys) / sizeof(*keys); i++)
+-    if ((code = XKeysymToKeycode(d, keys[i].keysym)))
+-      for (j = 0; j < sizeof(modifiers) / sizeof(*modifiers); j++)
+-        XGrabKey(d, code, keys[i].mod | modifiers[j], root, True, GrabModeAsync, GrabModeAsync);
++  /* only grab the leader key */
++  XGrabKey(d, XKeysymToKeycode(d, keys[0].keysym), keys[0].mod, root, True, GrabModeAsync, GrabModeAsync);
+ 
+   XUngrabButton(d, AnyButton, AnyModifier, root); /* ungrab button so it can be used by other processes */
+ 
+@@ -832,6 +867,11 @@ void monsetup(void) {
+     selmon = temp;
+     monlist = temp;
+   }
++  monitor *bar = monlist;
++  for (int j = 1; j < barmon; j++)
++    bar = bar->next;
++  bar->mh -= baroffset;
++  bar->my += baroffset * topbar;
+ }
+ 
+ /* Switches the running variable to 0 to quit on command */
+@@ -839,6 +879,15 @@ void quit(const Arg arg) {
+   running = 0;
+ }
+ 
++/* Function to autorun a start script in specified destination */
++void autostart(void) {
++  char command[128] = "cd ~; ";
++  strcat(command, startscript); /* set startscript in config.h */
++  strcat(command, " &");
++  system(command);
++}
++
++
+ /* sets up some important things we need for properties right now */
+ void setup(void) {
+   /* only setting up the ones currently used, more may be added as neccessary */
+@@ -869,6 +918,7 @@ int main(void) {
+   XSelectInput(d, root, SubstructureRedirectMask); /* select input from root window */
+   XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
+   input_grab(root); /* grab inputs needed */
++	autostart();
+ 
+   while (running && !XNextEvent(d, &ev)) /* exit when running = 0 */
+     if (events[ev.type])
