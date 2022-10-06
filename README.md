@@ -17,7 +17,9 @@ Lets you use the mouse to focus the window - for the mouse enthusiasts
 ## LeadKey
 Gives ratpoison like hotkeys, i.e. press a leader before the others are active, now holds on until a valid command is given, would recommend a filler hotkey that does nothing
 ## Bar Offset
-Creates a gap at the top of the screen (specified in your `config.h`) to leave space for any bars your would like to add.
+Creates a gap at the top/bottom of the screen (specified in your `config.h`) to leave space for any bars your would like to add.
+## Horizontal Bar Offset
+Creates a gap at the left/right of the screen (specified in your `config.h`) to leave space for any bars your would like to add.
 ## Borders
 Adds borders, change colors and size in `config.h`.
 ## Gaps
