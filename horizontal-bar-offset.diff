@@ -5,11 +5,11 @@ index f3044a8..4baad57 100644
 @@ -12,6 +12,11 @@ const char *menu[] = {"dmenu_run", 0};
  /* set terminal command */
  const char *term[] = {"st", 0};
- 
+
 +/* options for horizontal bar offset */
-+const int hbarmon = 0;
-+const int hbaroffset = 0;
-+const int leftbar = 1;
++static int hbarmon = 0;
++static int hbaroffset = 0;
++static int leftbar = 1;
 +
  /* set hotkeys */
  static struct key keys[] = {
@@ -29,5 +29,5 @@ index bf0fd40..0898c14 100644
 +  hbar->mw -= hbaroffset;
 +  hbar->mx += hbaroffset * leftbar;
  }
- 
+
  /* Switches the running variable to 0 to quit on command */
