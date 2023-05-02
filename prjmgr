@@ -1,0 +1,114 @@
+#!/bin/bash
+# Usage: prjmgr [clean|setup|wipe|pull]
+# MOVE THIS FILE UP ONE DIRECTORY FROM HERE. IT IS HERE BECAUSE IT CAN'T JUSTIFY ITS OWN REPO
+mainlist='zwm zwm-vitrial'
+list='autostart baroffset gaps hbaroffset borders leadkey swap'
+full=0
+
+repo='https://git.vitrial.xyz/vitrial/zwm'
+patchrepo='https://git.vitrial.xyz/vitrial/zwm-patches'
+
+patchdir='zwm-patches'
+
+clean='n'
+
+if [[ $1 != 'clean' && $1 != 'wipe' && $1 != 'setup' && $1 != 'pull' ]]
+then
+  echo "Usage: $(basename $0) [clean|setup|wipe|pull]"
+  exit 1
+fi
+
+
+for j in $list
+do
+  if [[ -d "$j" ]]
+  then
+    full=1
+    break
+  fi
+done
+
+if [[ $full == 1 ]]
+then
+  if [[ $1 != 'clean' || $1 != 'wipe' ]]
+  then
+    echo -n 'Are you sure you want to clean this directory? (y/N) '
+    read clean
+  else
+    clean='y'
+  fi
+else
+  clean='y'
+fi
+
+if [[ $clean == *'y'* && $clean != *'n'* ]]
+then
+  if [[ $full == 1 ]]
+  then
+    echo 'Cleaning existing patch directories...'
+  fi
+
+  for i in $list
+  do
+    if [[ -d $i ]]
+    then
+      echo "Removing '$i'..."
+      rm -rf $i
+    fi
+  done
+
+  if [[ $1 == 'wipe' || $1 == 'setup' ]]
+  then
+    if [[ $full == 1 ]]
+    then
+      echo 'Cleaning existing main directories...'
+    fi
+    for k in $mainlist
+    do
+      if [[ -d $k ]]
+      then
+        echo "Removing '$k'..."
+        rm -rf $k
+      fi
+    done
+    if [[ -d $patchdir ]]
+    then
+      echo "Removing '$patchdir'..."
+      rm -rf $patchdir
+    fi
+  fi
+else
+  echo 'Not cleaning directory'
+  exit
+fi
+
+
+if [[ $1 != 'clean' && $1 != 'wipe' ]]
+then
+
+  git clone $repo base
+  if [[ $1 == 'setup' ]]
+  then
+    git clone $patchrepo $patchdir
+  fi
+
+  for i in $list
+  do
+    echo 'Copying into' \'$i\'...
+    cp -r base $i
+    cp ./$patchdir/$i.diff $i/
+  done
+
+  if [[ $1 == 'setup' ]]
+  then
+    for m in $mainlist
+    do
+      echo 'Copying into' \'$m\'...
+      cp -r base $m
+    done
+  fi
+
+  echo 'Cleaning up...'
+  rm -rf base
+  echo 'Done!'
+fi
