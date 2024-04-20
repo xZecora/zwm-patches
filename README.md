@@ -10,8 +10,20 @@ Make sure you move prjmgr up a directory. It only comes in this repo because I c
 # Applying Patches
 Simply copy them into the source code directory on your machine and run
 ```bash
-git apply <patch-file-name>
+patch -i <patch-file-name>
 ```
+
+# Updating Patches
+Patches are currently being updated to work with the latest release of zwm.
+- [ ] Autostart
+- [ ] Sloppy Mouse
+- [x] Leadkey
+- [ ] Bar Offset
+- [ ] Horizontal Bar Offset
+- [ ] Borders
+- [ ] Gaps
+- [ ] Swap on Move
+- [ ] Vitrial's Config
 
 # Patches
 ## Autostart
