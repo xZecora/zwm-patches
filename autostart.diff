@@ -1,11 +1,11 @@
 diff --git a/config.def.h b/config.def.h
-index f3044a8..2353b19 100644
+index 52cb060..483348d 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -12,6 +12,10 @@ const char *menu[] = {"dmenu_run", 0};
  /* set terminal command */
  const char *term[] = {"st", 0};
-
+ 
 +/* point to start script, start from home directory
 + * or specify a complete path */
 +const char *startscript = ".config/zwmstart";
@@ -14,29 +14,13 @@ index f3044a8..2353b19 100644
  static struct key keys[] = {
      {MOD, XK_q, wkill, {0}},
 diff --git a/zwm.c b/zwm.c
-index 12d65fe..e97488a 100644
+index cc368d6..10be515 100644
 --- a/zwm.c
 +++ b/zwm.c
-@@ -8,6 +8,7 @@
- #include <stdlib.h>
- #include <unistd.h>
- #include <stdbool.h>
-+#include <string.h>
- #ifdef XINERAMA
- #include <X11/extensions/Xinerama.h>
- #endif /* XINERAMA */
-@@ -109,6 +110,7 @@ monitor *wactivemon(int space);
-
- /* WM functions */
- void input_grab(Window root);
-+void autostart(void);
- void quit(const Arg arg);
- void run (const Arg arg);
- void organize(client *current, client *previous, int n);
-@@ -839,6 +841,15 @@ void quit(const Arg arg) {
+@@ -744,6 +744,15 @@ void quit(const Arg arg) {
    running = 0;
  }
-
+ 
 +/* Function to autorun a start script in specified destination */
 +void autostart(void) {
 +  char command[128] = "cd ~; ";
@@ -49,11 +33,31 @@ index 12d65fe..e97488a 100644
  /* sets up some important things we need for properties right now */
  void setup(void) {
    /* only setting up the ones currently used, more may be added as neccessary */
-@@ -869,6 +880,7 @@ int main(void) {
+@@ -774,6 +783,7 @@ int main(void) {
    XSelectInput(d, root, SubstructureRedirectMask); /* select input from root window */
    XDefineCursor(d, root, XCreateFontCursor(d, 68)); /* define the cursor style so it looks normal */
    input_grab(root); /* grab inputs needed */
 +	autostart();
-
+ 
    while (running && !XNextEvent(d, &ev)) /* exit when running = 0 */
      if (events[ev.type])
+diff --git a/zwm.h b/zwm.h
+index bd2542e..b027fc2 100644
+--- a/zwm.h
++++ b/zwm.h
+@@ -8,6 +8,7 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <stdbool.h>
++#include <string.h>
+ #ifdef XINERAMA
+ #include <X11/extensions/Xinerama.h>
+ #endif /* XINERAMA */
+@@ -113,6 +114,7 @@ monitor *wactivemon(int space);
+ 
+ /* WM functions */
+ void input_grab(Window root);
++void autostart(void);
+ void quit(const Arg arg);
+ void run (const Arg arg);
+ void organize(client *current, client *previous, int n);

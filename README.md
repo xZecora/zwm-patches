@@ -15,12 +15,11 @@ patch -i <patch-file-name>
 
 # Updating Patches
 Patches are currently being updated to work with the latest release of zwm.
-- [ ] Autostart
-- [ ] Sloppy Mouse
+- [x] Autostart
 - [x] Leadkey
-- [ ] Bar Offset
-- [ ] Horizontal Bar Offset
-- [ ] Borders
+- [x] Bar Offset
+- [x] Horizontal Bar Offset
+- [x] Borders
 - [x] Gaps
 - [x] Swap on Move
 - [ ] Vitrial's Config
@@ -28,8 +27,6 @@ Patches are currently being updated to work with the latest release of zwm.
 # Patches
 ## Autostart
 Reads a bash script at a location specified and executes it on start
-## Sloppy Mouse (WIP)
-Lets you use the mouse to focus the window - for the mouse enthusiasts
 ## Leadkey
 Gives ratpoison like hotkeys, i.e. press a leader before the others are active, now holds on until a valid command is given, would recommend a filler hotkey that does nothing
 ## Bar Offset
@@ -45,13 +42,19 @@ This is my setup, It basically includes all the patches with custom settings in 
 ## Swap on Move
 Switches the focused workspace when you move windows, purely personal preference if you like this or not, so I made it optional.
 
+# Planned Patches
+## Sloppy Mouse (WIP)
+Lets you use the mouse to focus the window - for the mouse enthusiasts
+
 # Bugs
 - ~~Swap on Move patch follows window but window doesn't display and disappears into the void.~~
-- Borders has a problem where a gradually increasing gap appears in the bottom right as you create more and more windows. Should be an easy fix
+- Borders has a problem where a gradually increasing gap appears in the bottom right as you create more and more windows. Happens faster with odd border widths. Appears after 4th window when width is 3.
+    - Look into fibonacci patch for dwm, could have solution.
+    - Will say that this patch is working becaus its not often you actually get down to this size
 
 # Making patches
 If anyone wants to make some patches and send them my way but isn't sure how, simply making you changes in corresponding files on a clean copy of zwm, typically `zwm.c` and `config.def.h` and run
 ```bash
-git diff >> <patch-file-name>
+git diff > <patch-file-name>
 ```
 Then just make a fork of this repo, toss that file in it, and send me a pull request.
