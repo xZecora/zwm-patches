@@ -3,7 +3,7 @@ A collection of patches I'm gradually making for my window manager for functiona
 Some patches require manual editing to actually be implemented if you are applying several at once. \
 Currently, none of these will apply correctly and need to be remade from scratch after a drastic overhaul of some source code. The logic should be the same and can be implemented with technical know-how, but the patches themselves cannot be applied normally for the time being.
 
-#prjmgr
+# prjmgr
 
 Make sure you move prjmgr up a directory. It only comes in this repo because I can't justify its own repo. Also note it is mainly for development as it only makes individually patched versions, though it may at somepoint to otherwise. It is helpful if you wish to support this or the main repo however.
 
