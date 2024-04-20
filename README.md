@@ -46,7 +46,7 @@ This is my setup, It basically includes all the patches with custom settings in 
 Switches the focused workspace when you move windows, purely personal preference if you like this or not, so I made it optional.
 
 # Bugs
-- ~Swap on Move patch follows window but window doesn't display and disappears into the void.~
+- ~~Swap on Move patch follows window but window doesn't display and disappears into the void.~~
 - Borders has a problem where a gradually increasing gap appears in the bottom right as you create more and more windows. Should be an easy fix
 
 # Making patches
