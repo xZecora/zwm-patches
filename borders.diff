@@ -66,3 +66,90 @@ index c4890c0..580b881 100644
    }
  }
  
+diff --git a/config.def.h b/config.def.h
+index 52cb060..9c1eb6d 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -12,6 +12,12 @@ const char *menu[] = {"dmenu_run", 0};
+ /* set terminal command */
+ const char *term[] = {"st", 0};
+ 
++/* set border width and border color
++ * defaults are 0 width and white color */
++unsigned int bw = 0;
++int ubc = 0xffffffff;
++int fbc = 0xffffffff;
++
+ /* set hotkeys */
+ static struct key keys[] = {
+     {MOD, XK_q, wkill, {0}},
+diff --git a/zwm.c b/zwm.c
+index cc368d6..9f07e5e 100644
+--- a/zwm.c
++++ b/zwm.c
+@@ -7,6 +7,9 @@ void wfocus(client *c) {
+   if (!c) /* now we can handle 0 as an input */
+     return;
+ 
++  if(cur)
++    XSetWindowBorder(d, cur->w, ubc); /* actually draw borders */
++
+   cur = c;
+ 
+   int wws = windowws(c->w);
+@@ -15,6 +18,7 @@ void wfocus(client *c) {
+ 
+   XSetInputFocus(d, cur->w, RevertToParent, CurrentTime);
+   XRaiseWindow(d, cur->w);
++  XSetWindowBorder(d, cur->w, fbc); /* actually draw borders */
+ }
+ 
+ /* Notify the WM that a window has been unmapped */
+@@ -98,6 +102,7 @@ int windowws(Window w) {
+ 
+ /* add a window and organize it into the tiling scheme */
+ void wadd(Window w, int floats) {
++  XWindowChanges wc;
+   int n = 0; /* variable used count number of clients */
+ 
+   if (list) { /* do any windows even exist */
+@@ -179,6 +184,10 @@ void wadd(Window w, int floats) {
+     }
+   }
+ 
++  wc.border_width = bw; /* set the border for the next function */
++  XConfigureWindow(d, c->w, CWBorderWidth, &wc); /* add broder width */
++  XSetWindowBorder(d, c->w, ubc); /* actually draw borders */
++
+   ssave(ws); /* finalize and save the ws list */
+   wfocus(c);
+ }
+@@ -293,20 +302,20 @@ void organize(client *current, client *previous, int n) {
+   if (n == 0) {  /* if this is the first window, fill entire screen */
+     current->wx = current->mon->mx;
+     current->wy = current->mon->my;
+-    current->wh = current->mon->mh;
+-    current->ww = current->mon->mw;
++    current->wh = current->mon->mh - (2 * bw);
++    current->ww = current->mon->mw - (2 * bw);
+   } else if (n % 2) {  /* odd windows are split horizontally */
+-    previous->ww = previous->ww / 2;
+-    current->ww = previous->ww;
++    previous->ww = previous->ww / 2 - (2 * bw);
++    current->ww = previous->ww + (2 * bw);
+     current->wh = previous->wh;
+-    current->wx = previous->wx + previous->ww;
++    current->wx = previous->wx + previous->ww + (2 * bw);
+     current->wy = previous->wy;
+   } else {  /* even windows are split vertically */
+-    previous->wh = previous->wh / 2;
++    previous->wh = previous->wh / 2 - (2 * bw);
+     current->ww = previous->ww;
+-    current->wh = previous->wh;
++    current->wh = previous->wh + (2 * bw);
+     current->wx = previous->wx;
+-    current->wy = previous->wy + previous->wh;
++    current->wy = previous->wy + previous->wh + (2 * bw);
+   }
+ }
+ 
